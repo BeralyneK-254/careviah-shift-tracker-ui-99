@@ -1,8 +1,14 @@
+
 import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:8080/api';
 
 export const API_ENDPOINTS = {
+  // Authentication endpoints
+  LOGIN: '/login',
+  REGISTER: '/user/register',
+  
+  // Schedule endpoints
   ALL_SCHEDULES: '/user/schedules',
   TODAY_SCHEDULES: '/user/schedules/today',
   UPCOMING_SCHEDULES: '/user/schedules/upcoming',
