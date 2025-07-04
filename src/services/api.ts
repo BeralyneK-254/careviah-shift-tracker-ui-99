@@ -20,11 +20,15 @@ export const API_ENDPOINTS = {
 
 export const apiRequest = async (url: string, options: any = {}) => {
   try {
+    // Get the auth token from localStorage
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    
     const response = await axios({
       method: options.method || 'GET',
       url: `${API_BASE_URL}${url}`,
       headers: {
         'Content-Type': 'application/json',
+        ...(token && { 'Authorization': `Bearer ${token}` }),
         ...options.headers,
       },
       data: options.body ? options.body : null,
@@ -33,6 +37,20 @@ export const apiRequest = async (url: string, options: any = {}) => {
     return response.data;
   } catch (error: any) {
     console.error('API request failed:', error);
+    
+    // If unauthorized and we have a token, it might be expired
+    if (error.response?.status === 401) {
+      const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+      if (token) {
+        console.warn('Token might be expired, clearing auth data');
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        // Redirect to login page
+        window.location.href = '/login';
+      }
+    }
+    
     throw error;
   }
 };
